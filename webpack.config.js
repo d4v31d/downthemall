@@ -55,12 +55,5 @@ module.exports = {
     moduleIds: "named",
     chunkIds: "named",
     mangleExports: false,
-    splitChunks: {
-      chunks: chunk => {
-        return !chunk.name.startsWith("content-");
-      },
-      minChunks: 2,
-      name: "common",
-    }
   }
 };

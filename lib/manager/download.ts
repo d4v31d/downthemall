@@ -22,8 +22,6 @@ import {
   RUNNING,
   RETRYING
 } from "./state";
-// eslint-disable-next-line no-unused-vars
-import { Preroller, PrerollResults } from "./preroller";
 
 function isRecoverable(error: string) {
   switch (error) {
@@ -122,13 +120,6 @@ export class Download extends BaseDownload {
 
   private async reallyStart() {
     try {
-      if (!this.prerolled) {
-        await this.maybePreroll();
-        if (this.state !== RUNNING) {
-          // Aborted by preroll
-          return;
-        }
-      }
       this.conflictAction = await Prefs.get("conflict-action");
       const options: DownloadOptions = {
         conflictAction: this.conflictAction,
@@ -146,16 +137,10 @@ export class Download extends BaseDownload {
         options.body = this.postData;
         options.method = "POST";
       }
-      if (!CHROME && this.referrer) {
+      if (this.referrer) {
         options.headers.push({
           name: "Referer",
           value: this.referrer
-        });
-      }
-      else if (CHROME) {
-        options.headers.push({
-          name: "X-DTA-ID",
-          value: this.sessionId.toString(),
         });
       }
       if (this.manId) {
@@ -181,45 +166,6 @@ export class Download extends BaseDownload {
       console.error("failed to start download", ex.toString(), ex);
       this.changeState(CANCELED);
       this.error = ex.toString();
-    }
-  }
-
-  private async maybePreroll() {
-    try {
-      if (this.prerolled) {
-        // Check again, just in case, async and all
-        return;
-      }
-      const roller = new Preroller(this);
-      if (!roller.shouldPreroll) {
-        return;
-      }
-      const res = await roller.roll();
-      if (!res) {
-        return;
-      }
-      this.adoptPrerollResults(res);
-    }
-    catch (ex) {
-      console.error("Failed to preroll", this, ex.toString(), ex.stack, ex);
-    }
-    finally {
-      if (this.state === RUNNING) {
-        this.prerolled = true;
-        this.markDirty();
-      }
-    }
-  }
-
-  adoptPrerollResults(res: PrerollResults) {
-    if (res.mime) {
-      this.mime = res.mime;
-    }
-    if (res.name) {
-      this.serverName = res.name;
-    }
-    if (res.error) {
-      this.cancelAccordingToError(res.error);
     }
   }
 
@@ -401,25 +347,12 @@ export class Download extends BaseDownload {
   }
 
   updateFromSuggestion(state: any) {
-    const res: PrerollResults = {};
     if (state.mime) {
-      res.mime = state.mime;
+      this.mime = state.mime;
     }
     if (state.filename) {
-      res.name = state.filename;
+      this.serverName = state.filename;
     }
-    if (state.finalUrl) {
-      res.finalURL = state.finalUrl;
-      const detected = Preroller.maybeFindNameFromSearchParams(this, res);
-      if (detected) {
-        res.name = detected;
-      }
-    }
-    try {
-      this.adoptPrerollResults(res);
-    }
-    finally {
-      this.markDirty();
-    }
+    this.markDirty();
   }
 }
