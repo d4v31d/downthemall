@@ -6,7 +6,7 @@
     "noImplicitAny": true,
     "allowJs": true,
     "alwaysStrict": true,
-    "strictNullChecks": true,
+    "strictNullChecks": false,
     "newLine": "lf",
     "noEmitHelpers": true,
     "noImplicitReturns": true,

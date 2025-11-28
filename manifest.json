@@ -1,7 +1,7 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "DownThemAll!",
-  "version": "4.13.1",
+  "version": "5.0.1",
 
   "description": "__MSG_extensionDescription__",
   "homepage_url": "https://downthemall.org/",
@@ -9,7 +9,9 @@
 
   "default_locale": "en",
 
-  "content_security_policy": "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob: 'self'; connect-src data: blob: http: https: 'self'; default-src 'self'",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob: 'self'; connect-src data: blob: http: https: 'self'; default-src 'self'"
+  },
 
   "icons": {
     "16": "style/icon16.png",
@@ -21,8 +23,8 @@
   },
 
   "permissions": [
-    "<all_urls>",
     "contextMenus",
+    "declarativeNetRequest",
     "downloads",
     "downloads.open",
     "downloads.shelf",
@@ -33,20 +35,18 @@
     "storage",
     "tabs",
     "theme",
-    "webNavigation",
-    "webRequest",
-    "webRequestBlocking"
+    "webNavigation"
+  ],
+
+  "host_permissions": [
+    "<all_urls>"
   ],
 
   "background": {
-    "scripts": [
-      "bundles/common.js",
-      "bundles/background.js"
-    ]
+    "service_worker": "bundles/background.js"
   },
 
-  "browser_action": {
-    "browser_style": true,
+  "action": {
     "default_popup": "windows/popup.html",
     "default_icon": {
       "16": "style/icon16.png",
@@ -62,6 +62,14 @@
   "options_ui": {
     "open_in_tab": true,
     "page": "/windows/prefs.html"
+  },
+
+  "declarative_net_request": {
+    "rule_resources": [{
+      "id": "ruleset_1",
+      "enabled": true,
+      "path": "rules.json"
+    }]
   },
 
   "browser_specific_settings": {
